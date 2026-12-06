@@ -11,8 +11,19 @@ const LINE =
 
 // Self-check: the gate requires UTF-8 text of 1 to 280 characters,
 // not only whitespace, on a single line.
+if (LINE.length < 1) {
+  throw new Error("entry line is empty");
+}
 if (LINE.trim().length === 0) {
   throw new Error("entry line is empty or only whitespace");
+}
+// Validate UTF-8 explicitly: encode the line and decode it back, and
+// require an exact round-trip so no lone surrogate or invalid sequence
+// can slip through to entry.txt.
+const encoded = new TextEncoder().encode(LINE);
+const roundTripped = new TextDecoder("utf-8", { fatal: true }).decode(encoded);
+if (roundTripped !== LINE) {
+  throw new Error("entry line is not valid UTF-8 text");
 }
 if (LINE.length > 280) {
   throw new Error(`entry line is ${LINE.length} characters, over the 280 limit`);
